@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  ci:
+    name: Lint, Type Check & Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: unfold
+          POSTGRES_PASSWORD: unfold_dev_password
+          POSTGRES_DB: unfold_db_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://unfold:unfold_dev_password@localhost:5432/unfold_db_test
+      DIRECT_URL: postgresql://unfold:unfold_dev_password@localhost:5432/unfold_db_test
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-test-access-secret-minimum-64-chars-xxxxxxxxxxxxxxxxxx
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-minimum-64-chars-xxxxxxxxxxxxxxxxx
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate
+
+      - name: Run database migrations
+        run: npm run db:migrate --workspace=packages/db
+        env:
+          DATABASE_URL: postgresql://unfold:unfold_dev_password@localhost:5432/unfold_db_test
+
+      - name: Type check (all packages)
+        run: npm run type-check --workspaces --if-present
+
+      - name: Lint (all packages)
+        run: npm run lint --workspaces --if-present
+
+      - name: Run tests
+        run: npm run test --workspaces --if-present
+
+      - name: Build Next.js
+        run: npm run build --workspace=apps/web
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000

@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 4%;
+    --foreground: 40 15% 88%;
+    --card: 0 0% 7%;
+    --card-foreground: 40 15% 88%;
+    --primary: 225 100% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 40 15% 88%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 40 5% 55%;
+    --accent: 225 100% 65%;
+    --accent-foreground: 0 0% 100%;
+    --border: 0 0% 18%;
+    --input: 0 0% 12%;
+    --ring: 225 100% 65%;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2 { @apply font-serif; }
+}
+
+@layer utilities {
+  .font-mono-sm { @apply font-mono text-xs tracking-widest uppercase; }
+  .card-hover { @apply transition-all duration-200 hover:border-white/20 hover:-translate-y-0.5; }
+  .blur-locked { filter: blur(6px); user-select: none; pointer-events: none; }
+}
